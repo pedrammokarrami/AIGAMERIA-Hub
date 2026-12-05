@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040f">
+<title>AIGAMERIA Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body>
+<script src="js/icons.js"></script>
+
+<header class="cover">
+  <div class="wrap">
+    <span class="wordmark">AIGAMERIA</span>
+    <h1>Hub design system</h1>
+    <p>One portrait screen: a search bar over a photographic four-plane world, a glass analysis panel and four display-only nav nodes. Submitting a game redraws the world; the panel keeps the read.</p>
+    <div class="row-btns">
+      <a class="btn btn--primary" href="index.html">Open the live hub</a>
+      <a class="btn btn--ghost" href="#frames">See the frames</a>
+    </div>
+    <nav class="toc" aria-label="Sections">
+      <a class="chip" href="#frames">Mobile frame</a>
+      <a class="chip" href="#responsive">Tablet and desktop</a>
+      <a class="chip" href="#system">Design system</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="blk" id="frames"><div class="wrap">
+  <h2>Mobile frame, 390 x 844</h2>
+  <p class="lead">The first frame loads by itself; the others wait for a tap, since each decodes its own plates.</p>
+  <div class="frames">
+    <figure class="frame" style="--pc:#ff9f43">
+      <div class="device"><iframe title="Default hub" data-src="index.html?embed=1" allow="accelerometer; gyroscope"></iframe></div>
+      <figcaption class="cap"><h3><i class="swatch-line"></i>Default: tactical command</h3><p>Brand top left, avatar with live status top right, glass search below, the analysis read in the panel and the home node lit. The nodes open no page.</p></figcaption>
+    </figure>
+    <figure class="frame" style="--pc:#a6e36a">
+      <div class="device"><iframe title="Modern Warfare search" data-src="index.html?embed=1&q=Modern%20Warfare" allow="accelerometer; gyroscope"></iframe></div>
+      <figcaption class="cap"><h3><i class="swatch-line"></i>Search: "Modern Warfare"</h3><p>Fuzzy aliases like "cod" and "warfare" land here on submit. The four plates change, the accent goes olive and the panel shows that game's read in one 540ms change.</p></figcaption>
+    </figure>
+    <figure class="frame" style="--pc:#f2545b">
+      <div class="device"><iframe title="Crimson Desert" data-src="index.html?embed=1&q=crimson" allow="accelerometer; gyroscope"></iframe></div>
+      <figcaption class="cap"><h3><i class="swatch-line"></i>Crimson Desert</h3><p>Crimson and gold. "crimson", "cripson" and "pywel" all reach it: castle plates, crimson grade and the field-log read.</p></figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="blk" id="responsive"><div class="wrap">
+  <h2>Tablet and desktop scaling</h2>
+  <p class="lead">The search bar never leaves the top and the world always fills the viewport. What changes is how the glass is arranged over it.</p>
+  <div class="bp-wrap"><table class="bp">
+    <thead><tr><th>Breakpoint</th><th>Header and search</th><th>Panel</th><th>Stage</th></tr></thead>
+    <tbody>
+      <tr><th>Phone, under 720</th><td>Two rows: brand and avatar, then full-width search. Search is fixed, 54px, 16px text.</td><td>Bottom sheet above the nodes, 40% of the screen at most, foldable.</td><td>Four plates at -540 / -320 / -150 / -12px, pointer and tilt drift.</td></tr>
+      <tr><th>Tablet, 720 and up</th><td>Single row, search centred at up to 640px.</td><td>Centred 640px column, larger metrics.</td><td>Same plates, more headroom above the column.</td></tr>
+      <tr><th>Desktop, 1100 and up</th><td>Same row with 44px gutters.</td><td>Right glass rail, 400px, full height between header and dock.</td><td>Camera shifts the plates left of the rail. Pointer drift.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="blk" id="system"><div class="wrap ds">
+  <div>
+    <h2>Design system</h2>
+    <p class="lead">Everything below is rendered with the same CSS the hub uses (css/system.css). The coloured shapes behind the glass samples exist only so the blur and refraction can be seen.</p>
+
+    <h3>Glass</h3>
+    <div class="stage"><div class="glass-grid">
+      <div class="glass glass--thin gl"><b>Thin</b><code>blur 14, tint .18<br>Search bar, nodes, tags</code></div>
+      <div class="glass gl"><b>Regular</b><code>blur 22, tint .26<br>Default surface</code></div>
+      <div class="glass glass--thick gl"><b>Thick</b><code>blur 36, tint .46<br>Content panel, menus</code></div>
+      <div class="glass glass--solid gl"><b>Solid</b><code>blur 40, tint .7<br>Over bright scenes</code></div>
+    </div></div>
+    <ul class="notes" style="margin-top:18px">
+      <li>Five layers: backdrop blur with saturation 1.7, dark tint for legibility, white refraction gradient, a specular rim that is bright top left and accent coloured bottom right, and a liquid highlight pooled in the top-left corner.</li>
+      <li>The tint is what keeps text readable. Raise it, never the blur alone, when the scene behind is bright.</li>
+    </ul>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Colour</h3>
+      <div class="colors" style="margin-top:12px">
+        <div class="color"><i style="background:#07040f"></i><div><b>Void</b><span>#07040F background</span></div></div>
+        <div class="color"><i style="background:#140d22"></i><div><b>Gunmetal</b><span>#140D22 surfaces</span></div></div>
+        <div class="color"><i style="background:#b5a9ce"></i><div><b>Mist</b><span>#B5A9CE secondary text</span></div></div>
+        <div class="color"><i style="background:#f7f4ff"></i><div><b>Ink</b><span>#F7F4FF primary text</span></div></div>
+        <div class="color"><i style="background:#ff9f43"></i><div><b>Warm gold</b><span>#FF9F43 default accent</span></div></div>
+        <div class="color"><i style="background:#ff3e8a"></i><div><b>Magenta</b><span>#FF3E8A default accent 2</span></div></div>
+        <div class="color"><i style="background:#34f27c"></i><div><b>Live green</b><span>#34F27C status only</span></div></div>
+        <div class="color"><i style="background:#ff5a5f"></i><div><b>Alert</b><span>#FF5A5F errors</span></div></div>
+      </div>
+      <p class="t-small" style="margin-top:12px">Accent and accent 2 are variables. The world rewrites them, so every rim, glow and tint changes with the game. Live green is reserved for presence.</p>
+    </div>
+    <div>
+      <h3>Typography</h3>
+      <div class="type-row"><span class="wordmark" style="font-size:26px;animation:none">AIGAMERIA</span><small>Michroma, 0.2em tracking, metallic gradient fill with accent glow. Brand only.</small></div>
+      <div class="type-row"><span class="t-display">Command Hub</span><small>Display: Michroma 26 / 1.15, 0.06em. Rare, for hero moments.</small></div>
+      <div class="type-row"><span class="t-title">Your tactical read is ready</span><small>Title: Chakra Petch 600, 20 / 1.2.</small></div>
+      <div class="type-row"><span class="t-body">Across your last 12 matches you win the first fight but lose map control.</span><small>Body: Chakra Petch 400, 15 / 1.5, 70% ink. Under 60 characters.</small></div>
+      <div class="type-row"><span class="t-data">214ms</span><small>Data: Chakra Petch 600, 22 to 26, tabular figures.</small></div>
+      <div class="type-row"><span class="t-node">Coach</span><small>Node label: 600, 10.5, 0.16em, uppercase. Only here.</small></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Buttons</h3>
+      <div class="stage"><div class="demo-row" style="margin:0">
+        <button class="btn btn--primary" type="button">Review with a coach</button>
+        <button class="btn btn--ghost" type="button">Find a match</button>
+        <button class="btn glass" type="button">Glass</button>
+        <button class="btn glass btn--icon" type="button" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
+        <button class="btn glass btn--icon" type="button" aria-label="Collapse"><svg class="ic ic--sm"><use href="#i-chev"/></svg></button>
+      </div></div>
+      <ul class="notes"><li>Primary is solid accent with a specular top edge; everything else is glass.</li><li>Press scales to 0.96. Targets are 44px. Focus is a 2px accent ring.</li></ul>
+    </div>
+    <div>
+      <h3>Search bar and header pieces</h3>
+      <div class="stage" style="display:grid;gap:18px">
+        <form class="search glass" onsubmit="return false"><svg class="ic"><use href="#i-search"/></svg><input type="search" aria-label="Search demo" placeholder="Search Games, Tactics, Coaches..."></form>
+        <form class="search glass" onsubmit="return false"><svg class="ic"><use href="#i-search"/></svg><input type="search" value="Modern Warfare" aria-label="Focused demo"><button class="clear" type="button" aria-label="Clear"><svg class="ic ic--sm"><use href="#i-x"/></svg></button></form>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="wordmark">AIGAMERIA</span><button class="avatar" type="button" aria-label="Profile"><span class="av-face">KR</span><span class="status"></span></button></div>
+      </div>
+      <ul class="notes"><li>Default 54px pill, almost clear, gold icon. A dark tint holds it over any plate, and focus lifts the rim to a full accent outline with an outer glow.</li></ul>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Navigation nodes</h3>
+      <div class="stage"><div class="nav-demo">
+        <button class="node glass" type="button"><svg class="ic"><use href="#i-social"/></svg><span class="t-node">Social</span></button>
+        <button class="node glass" type="button"><svg class="ic"><use href="#i-coach"/></svg><span class="t-node">Coach</span></button>
+        <button class="node glass" type="button"><svg class="ic"><use href="#i-arena"/></svg><span class="t-node">Arena</span></button>
+        <button class="node node--brand glass" type="button" aria-current="true"><svg class="ic"><use href="#i-home"/></svg><span class="t-node">AIGAMERIA</span></button>
+      </div></div>
+      <ul class="notes"><li>States: rest, pressed (0.96), brand (always carries a faint accent underline). The nodes are display only; no page opens.</li></ul>
+    </div>
+    <div>
+      <h3>Icons</h3>
+      <div class="icon-grid" style="margin-top:12px">
+        <div class="icon-cell"><svg class="ic"><use href="#i-social"/></svg>Social</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-coach"/></svg>Coach</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-arena"/></svg>Arena</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-home"/></svg>Hub</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-search"/></svg>Search</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-x"/></svg>Clear</div>
+        <div class="icon-cell"><svg class="ic"><use href="#i-chev"/></svg>Fold</div>
+      </div>
+      <p class="t-small" style="margin-top:12px">24px grid, 1.7px stroke, round caps, no fills. Coach is a headset with a tactics chevron, Arena is a trophy on a podium, Hub is a hex with an A.</p>
+    </div>
+  </div>
+
+  <div>
+    <h3>Rules</h3>
+    <div class="rules" style="margin-top:12px">
+      <div class="rule glass glass--thick"><b>Light comes from the scene</b><p>Never hard-code a colour in a component. Use var(--accent) so the active game tints the glass.</p></div>
+      <div class="rule glass glass--thick"><b>Photographs, layered in depth</b><p>Each world is two real environment photographs (a far and a mid plate) multiplied into four Z-planes: the far shot, the mid environment, a nearer crop and a defocused foreground. Nothing is drawn: no wireframes, cages, silhouettes or placeholder props.</p></div>
+      <div class="rule glass glass--thick"><b>Motion answers a submit</b><p>The camera drifts up to 27px with the pointer, the tilt or the scroll, then drifts on its own after 4.6 seconds idle. A game change runs for 540ms: the outgoing world recedes 170px, the incoming comes forward from 190px and its plates fade in 60ms apart. Reduced motion cuts every transition.</p></div>
+      <div class="rule glass glass--thick"><b>Contrast floor</b><p>Text on glass is at least 70% ink over a tint of .26 or more. Thin glass is for labels, icons and numbers over dark areas.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="blk" id="behavior"><div class="wrap">
+  <h2>Search behavior</h2>
+  <p class="lead">Try it in the live hub. The stage and the read change on submit; typing itself changes nothing.</p>
+  <div class="rules">
+    <div class="rule glass glass--thick"><b>1. Route</b><p>Every alias of every game is scored (exact, prefix, contains, then Levenshtein-1 typos), best score wins. "cripson", "crimson" and "crimson desert" all reach Crimson Desert; "read dead" and "rdr2" reach Red Dead 2; "fc", "fc7", "fifa" reach EA Sports FC; "cs", "cs2", "counter" reach Counter-Strike 2; "cod", "warzone" reach Modern Warfare.</p></div>
+    <div class="rule glass glass--thick"><b>2. Stage</b><p>The matched game resolves to a photographic family, and the family's two plates are decoded before the world goes on stage, so the dissolve never starts on a half-loaded image. A title outside the catalogue resolves through its words ("racing", "horror", "royale"…) or its hash, so it still gets a coherent world.</p></div>
+    <div class="rule glass glass--thick"><b>3. Panel</b><p>The read belongs to the world: title, body and three metrics, crossfaded in a 200ms panel morph. A custom title gets a read from the words it contains.</p></div>
+    <div class="rule glass glass--thick"><b>4. Nothing else</b><p>No suggestion list, no pages behind the nodes, no stored demo data. Submitting a game is the only thing that changes the screen; clearing it returns to the default world.</p></div>
+  </div>
+  <div class="demo-row" style="margin-top:28px">
+    <a class="btn btn--primary" href="index.html?q=cripson">Open with "cripson"</a>
+    <a class="btn btn--ghost" href="index.html?q=Modern%20Warfare">Open with "Modern Warfare"</a>
+    <a class="btn btn--ghost" href="index.html?q=read%20dead">Open with "read dead"</a>
+    <a class="btn btn--ghost" href="index.html?q=fc7">Open with "fc7"</a>
+  </div>
+  <p class="t-small" style="margin-top:36px;max-width:46em">Production note: the stage is photography only — two real environment plates per world from public/env/, at four depths. Nothing is drawn at runtime and no model file is loaded.</p>
+</div></section>
+</main>
+<footer><div class="wrap">AIGAMERIA design system, prototype build.</div></footer>
+
+<script>
+(function () {
+  var frames = document.querySelectorAll('.frame');
+  frames.forEach(function (f, i) {
+    var dev = f.querySelector('.device'), ifr = f.querySelector('iframe');
+    var poster = document.createElement('div');
+    poster.className = 'poster';
+    poster.innerHTML = '<span class="wordmark">AIGAMERIA</span><span class="t-sub">' + ifr.title + '</span><button class="btn btn--primary" type="button">Load live frame</button>';
+    dev.appendChild(poster);
+    function load() { if (!ifr.src) ifr.src = ifr.dataset.src; ifr.addEventListener('load', function () { setTimeout(function () { poster.classList.add('is-gone'); }, 1500); }, { once: true }); }
+    poster.querySelector('button').addEventListener('click', function () { this.textContent = 'Loading'; load(); });
+    if (i === 0) poster.querySelector('button').click();
+  });
+  document.querySelectorAll('.scaler').forEach(function (s) {
+    var w = +s.dataset.w, h = +s.dataset.h, inner = s.querySelector('.inner');
+    function fit() { var k = s.clientWidth / w; inner.style.transform = 'scale(' + k + ')'; s.style.height = h * k + 'px'; }
+    fit(); new ResizeObserver(fit).observe(s);
+    s.querySelector('[data-load]').addEventListener('click', function (e) {
+      e.currentTarget.textContent = 'Loading';
+      var ifr = s.querySelector('iframe'); ifr.src = s.dataset.src;
+      ifr.addEventListener('load', function () { e.currentTarget.remove(); }, { once: true });
+    });
+  });
+})();
+</script>
+</body>
+</html>

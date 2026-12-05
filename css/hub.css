@@ -1,0 +1,202 @@
+/* AIGAMERIA hub layout: fixed header, 3D stage, bottom dock. Mobile first. */
+
+html, body { margin: 0; height: 100%; }
+body {
+  position: fixed; inset: 0; overflow: hidden;
+  font-family: var(--font-ui); color: var(--ink);
+  background: radial-gradient(120% 90% at 50% 30%, #1b1028, var(--void) 72%);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+button, input { font-family: inherit; }
+h2, p { margin: 0; }
+
+/* ---------- stage: four photographic Z-planes in one perspective ----------
+   The engine appends .world > 4 .layer with inline background images, Z depths,
+   parallax factors, scale compensation, grades and soft masks, then drifts the
+   camera through --px / --py. Nothing here draws a shape. */
+.backdrop {
+  position: fixed; inset: 0; overflow: hidden;
+  background: var(--void);
+  perspective: 1200px; perspective-origin: 50% 46%;
+  --px: 0px; --py: 0px;
+  opacity: 0; transition: opacity 0.5s var(--ease);
+}
+.backdrop.is-ready { opacity: 1; }
+
+.world {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  opacity: 0; transform: translate3d(0, 0, -190px);
+  transition: opacity 540ms var(--ease), transform 640ms var(--ease);
+  will-change: opacity, transform;
+}
+.world.is-live { opacity: 1; transform: translate3d(0, 0, 0); }
+.world.is-out { opacity: 0; transform: translate3d(0, 0, -170px); transition-delay: 0ms; }
+
+.layer {
+  position: absolute; inset: 0; background-repeat: no-repeat;
+  opacity: 0; transition: opacity 540ms var(--ease); transition-delay: var(--dly, 0ms);
+  transform-origin: 50% 50%;
+  transform:
+    translate3d(calc(var(--px) * var(--par, 0.5)), calc(var(--py) * var(--par, 0.5)), calc(var(--z, 0) * 1px))
+    scale(var(--s, 1));
+  will-change: transform;
+}
+.world.is-live .layer { opacity: var(--op, 1); }
+
+/* The world's grade: a multiply tint over the plates, never a shape. */
+.world-grade {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    var(--tint, linear-gradient(180deg, transparent, transparent)),
+    radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(2, 4, 8, 0.3) 100%),
+    linear-gradient(180deg, rgba(2, 4, 8, 0.12), transparent 20%, transparent 74%, rgba(2, 4, 8, 0.24));
+}
+
+/* Motes: the only moving element on the stage. */
+.motes {
+  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%;
+  pointer-events: none; mix-blend-mode: screen;
+}
+
+/* A fixed scrim keeps the glass legible without flattening the world. */
+.scrim {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      rgba(3, 6, 10, 0.5), rgba(3, 6, 10, 0.1) 24%, transparent 46%,
+      rgba(3, 6, 10, 0.2) 72%, rgba(2, 4, 8, 0.62));
+}
+
+.no-motion .world, .no-motion .layer { transition: none !important; }
+
+/* ---------- header ---------- */
+.hdr {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  display: grid; gap: 12px 12px;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'brand avatar' 'search search' 'tag tag';
+  align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 0;
+  pointer-events: none;
+}
+.hdr > * { pointer-events: auto; }
+.brand { grid-area: brand; justify-self: start; text-decoration: none; padding: 6px 2px; }
+.brand .wordmark { font-size: 18px; }
+.avatar { grid-area: avatar; justify-self: end; }
+.search-wrap { grid-area: search; position: relative; width: 100%; max-width: 640px; justify-self: center; }
+.env-tag {
+  grid-area: tag; justify-self: start;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 28px; padding: 0 12px 0 10px; border-radius: var(--r-pill);
+  font: 600 12px/1 var(--font-ui); letter-spacing: 0.05em; color: var(--ink-dim);
+  margin-top: -2px; max-width: calc(100vw - 32px); overflow: hidden;
+}
+.env-tag i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+/* While the next world streams in, the active one keeps the stage. */
+html.stage-link .env-tag i { animation: link 900ms ease-in-out infinite; }
+@keyframes link { 50% { opacity: 0.35; } }
+html.stage-down .env-tag i { background: var(--alert); box-shadow: 0 0 10px 2px var(--alert); }
+
+/* ---------- dock (panel + nav) ---------- */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  pointer-events: none;
+}
+.dock > * { pointer-events: auto; width: 100%; max-width: 560px; }
+.nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+.panel {
+  display: flex; flex-direction: column;
+  max-height: min(40dvh, 380px);
+  padding: 14px 14px 6px 16px;
+  border-radius: var(--r-xl);
+}
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex: none; }
+.ph-text { min-width: 0; padding-top: 2px; }
+.ph-text .t-small { margin-top: 3px; }
+.fold {
+  flex: none; color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.fold .ic { transform: rotate(90deg); transition: transform var(--t-mid) var(--ease); }
+.panel.is-min .fold .ic { transform: rotate(-90deg); }
+.panel.is-min { padding-bottom: 10px; }
+.panel.is-min .panel-body { display: none; }
+.panel-body {
+  min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  margin: 10px -6px 0 -4px; padding: 0 6px 12px 4px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  scrollbar-width: none;
+}
+.panel-body::-webkit-scrollbar { display: none; }
+.panel.swap .panel-head { animation: swapin 200ms var(--snap) both; }
+.panel.swap .stag { animation: swapin 220ms var(--snap) both; animation-delay: calc(var(--i, 0) * 16ms + 14ms); }
+@keyframes swapin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+.metric {
+  padding: 10px 10px 9px; border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.metric .t-data { color: #fff; text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 70%, transparent); }
+.metric .t-small { margin-top: 6px; font-size: 11.5px; }
+
+/* ---------- boot ---------- */
+.boot {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: var(--void); transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+.boot .wordmark { font-size: 22px; }
+.boot em { font: 500 12px/1 var(--font-ui); letter-spacing: 0.14em; color: var(--ink-faint); font-style: normal; }
+.boot::after {
+  content: ''; width: 120px; height: 2px; border-radius: 2px; margin-top: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 200% 100%;
+  animation: load 1.2s linear infinite;
+}
+@keyframes load { to { background-position: -200% 0; } }
+.boot.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ---------- tablet ---------- */
+@media (min-width: 720px) {
+  .hdr {
+    grid-template-columns: minmax(150px, 1fr) minmax(380px, 640px) minmax(150px, 1fr);
+    grid-template-areas: 'brand search avatar' '. tag .';
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 28px 0; row-gap: 10px;
+  }
+  .brand .wordmark { font-size: 20px; }
+  .env-tag { justify-self: start; margin-left: 4px; }
+  .dock { padding: 0 28px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  .dock > * { max-width: 640px; }
+  .panel { max-height: min(40dvh, 430px); }
+  .node { height: 72px; }
+  .metric .t-data { font-size: 26px; }
+}
+
+/* ---------- desktop: panel moves to a right rail ---------- */
+@media (min-width: 1100px) {
+  .hdr { padding: 28px 44px 0; }
+  .dock { padding: 0 44px 30px; }
+  .dock > .nav { max-width: 680px; }
+  .panel {
+    position: fixed; right: 44px; top: 128px; bottom: 132px; width: 400px;
+    max-width: none; max-height: none;
+  }
+  .panel.is-min { bottom: auto; }
+}
+
+@media (max-height: 640px) and (max-width: 719px) {
+  .panel { max-height: 34dvh; }
+}
+
+/* embed mode for the design board: just a clean viewport */
+.embed .boot { transition-duration: 0.3s; }

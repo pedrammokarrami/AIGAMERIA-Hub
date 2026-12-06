@@ -101,6 +101,9 @@ export function scoreTheme(q, id) {
 
 const IDS = Object.keys(THEME_META);
 
+/* The catalogue the artwork rail walks through. */
+export const GAMES = IDS.map((id) => ({ id, name: THEME_META[id].name }));
+
 /* Theme id for a query, or null when nothing matches. */
 export function matchGame(q) {
   const n = norm(q);
@@ -224,3 +227,53 @@ export function briefFor(title) {
   }
   return BRIEFS[IDS[hash(text.toLowerCase()) % IDS.length]] || BRIEFS.tactical;
 }
+
+
+/* The Social page: a full screen of its own, opened by the SOCIAL node.
+   Players, posts and clubs, plus the layered artwork tile of each world. */
+export const ART = {
+  tactical: { a: ['#0f5a72', '#062a38'], short: 'TACTICAL', glyph: 'i-target', online: '12.4k', modes: '5 modes' },
+  mw: { a: ['#4b5f2a', '#1f2a0c'], short: 'MODERN', glyph: 'i-bolt', online: '48.2k', modes: '6 modes' },
+  football: { a: ['#1f7a4a', '#0a2a1a'], short: 'EA FC', glyph: 'i-star', online: '22.9k', modes: '4 modes' },
+  rdr: { a: ['#8a4a1a', '#331708'], short: 'RED DEAD', glyph: 'i-target', online: '9.8k', modes: '5 modes' },
+  cs: { a: ['#8a6a12', '#332505'], short: 'CS2', glyph: 'i-arena', online: '31.7k', modes: '5 modes' },
+  scifi: { a: ['#4a2a8a', '#170a2c'], short: 'SCI-FI', glyph: 'i-bolt', online: '7.3k', modes: '4 modes' },
+  crimson: { a: ['#7a1a20', '#280608'], short: 'CRIMSON', glyph: 'i-coach', online: '14.1k', modes: '5 modes' },
+  valorant: { a: ['#7a1a2a', '#2a060e'], short: 'VALORANT', glyph: 'i-target', online: '18.6k', modes: '4 modes' },
+  neon: { a: ['#5a1a5a', '#1e0822'], short: 'NEON CITY', glyph: 'i-social', online: '11.2k', modes: '3 modes' },
+  elden: { a: ['#6a5220', '#241a06'], short: 'ELDEN RING', glyph: 'i-star', online: '15.9k', modes: '4 modes' },
+  br: { a: ['#6a4a1a', '#241706'], short: 'ROYALE', glyph: 'i-play', online: '26.4k', modes: '3 modes' },
+  racing: { a: ['#7a2a10', '#280b04'], short: 'MOTORSPORT', glyph: 'i-bolt', online: '8.7k', modes: '4 modes' },
+  horror: { a: ['#1a3a2a', '#06120c'], short: 'HORROR', glyph: 'i-coach', online: '5.1k', modes: '3 modes' },
+  moba: { a: ['#0f4a40', '#041a16'], short: 'MOBA', glyph: 'i-arena', online: '6.8k', modes: '4 modes' },
+  platform: { a: ['#1a4a6a', '#061a28'], short: 'PLATFORMER', glyph: 'i-play', online: '4.2k', modes: '3 modes' },
+  fighting: { a: ['#6a2a1a', '#240c06'], short: 'FIGHTING', glyph: 'i-star', online: '3.9k', modes: '3 modes' },
+  fallback: { a: ['#2a3a5a', '#0c1224'], short: 'COMMAND', glyph: 'i-play', online: '—', modes: '3 modes' },
+};
+
+export const SOCIAL = {
+  players: [
+    { id: 'p1', name: 'Rhea Voss', handle: 'rhea.voss', theme: 'tactical', status: 'in-game', role: 'IGL · Premier', region: 'EU', vibe: 'Ranked', request: true },
+    { id: 'p2', name: 'Hana Sato', handle: 'hana.sato', theme: 'cs', status: 'in-game', role: 'AWPer · Wingman', region: 'APAC', vibe: 'Ranked', request: true },
+    { id: 'p3', name: 'Marcus Trell', handle: 'trell', theme: 'mw', status: 'online', role: 'Warzone rotations', region: 'NA', vibe: 'Casual' },
+    { id: 'p4', name: 'June Aldridge', handle: 'june.aldridge', theme: 'rdr', status: 'away', role: 'Posse lead', region: 'NA', vibe: 'Chill' },
+    { id: 'p5', name: 'Sera Vane', handle: 'sera.vane', theme: 'crimson', status: 'online', role: 'Parry coach', region: 'EU', vibe: 'Coach' },
+    { id: 'p6', name: 'Dex Marlowe', handle: 'dex.marlowe', theme: 'racing', status: 'offline', role: 'Trail braking', region: 'EU', vibe: 'Ranked' },
+    { id: 'p7', name: 'Kira Solace', handle: 'kira.solace', theme: 'tactical', status: 'online', role: 'Duelist entry', region: 'EU', vibe: 'Casual' },
+  ],
+  posts: [
+    { id: 's1', who: 'p1', theme: 'tactical', time: '12m', score: 48, text: 'First contact at B is cleaner when the whole squad holds the smoke. We won 4 of 5 retakes tonight.', replies: 6 },
+    { id: 's2', who: 'p2', theme: 'cs', time: '1h', score: 31, text: 'Wingman ladder climbed to the top 3% on Mirage only. Utility first, aim second.', replies: 3 },
+    { id: 's3', who: 'p3', theme: 'mw', time: '2h', score: 22, text: 'The circle ended our buy again. Next run we bank the loadout before the second zone.', replies: 5 },
+    { id: 's4', who: 'p4', theme: 'rdr', time: '4h', score: 18, text: 'Dead Eye windows are clean now. Posse fights still fall apart without a rally point.', replies: 2 },
+    { id: 's5', who: 'p5', theme: 'crimson', time: '6h', score: 41, text: 'Parry timings logged for all seven phases. Phase three is the wall, two trades then reset.', replies: 7 },
+    { id: 's6', who: 'p6', theme: 'racing', time: '1d', score: 27, text: 'Braking 8 m later into turn three found two tenths. Telemetry is in the Grid club.', replies: 4 },
+  ],
+  clubs: [
+    { id: 'c1', tag: 'Tactical Ops', theme: 'tactical', online: 12, members: 48 },
+    { id: 'c2', tag: 'Night Watch', theme: 'cs', online: 8, members: 32 },
+    { id: 'c3', tag: 'Frontier Posse', theme: 'rdr', online: 5, members: 21 },
+    { id: 'c4', tag: 'Grid', theme: 'racing', online: 9, members: 26 },
+    { id: 'c5', tag: 'Ashen Keep', theme: 'crimson', online: 6, members: 18 },
+  ],
+};

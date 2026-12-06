@@ -9,6 +9,16 @@
     '<symbol id="i-arena" viewBox="0 0 24 24"><path d="M8 3.5h8v5.2a4 4 0 0 1-8 0V3.5z"/><path d="M8 5.5H4.8v1.2A3.2 3.2 0 0 0 8 9.9"/><path d="M16 5.5h3.2v1.2A3.2 3.2 0 0 1 16 9.9"/><path d="M12 12.7v4"/><path d="M8.5 20.5h7"/><path d="M9.8 16.7h4.4v3.8"/></symbol>' +
     '<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6z"/><path d="M8.6 15l3.4-7 3.4 7"/><path d="M9.9 12.8h4.2"/></symbol>' +
     '<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>' +
+    '<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></symbol>' +
+    '<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>' +
+    '<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.8L5 13.5h6l-1 7.7 8-10.7h-6l1-7.7z"/></symbol>' +
+    '<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></symbol>' +
+    '<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>' +
+    '<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-10"/></symbol>' +
+    '<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L4 20V5.5z"/><path d="M8 10h8M8 13h5"/></symbol>' +
+    '<symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.5" cy="5.8" r="2.6"/><circle cx="6.2" cy="12" r="2.6"/><circle cx="17.5" cy="18.2" r="2.6"/><path d="M8.5 10.8l6.6-3.6M8.5 13.2l6.6 3.6"/></symbol>' +
+    '<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M5.5 10.5L12 4l6.5 6.5"/></symbol>' +
+    '<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v15M5.5 13.5L12 20l6.5-6.5"/></symbol>' +
     '</defs></svg>';
   if (document.body) document.body.insertAdjacentHTML('afterbegin', sprite);
   else document.addEventListener('DOMContentLoaded', function () { document.body.insertAdjacentHTML('afterbegin', sprite); });

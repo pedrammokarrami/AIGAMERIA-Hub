@@ -5,6 +5,7 @@
    moves nothing; submitting a title, or clearing it, is what changes the world. */
 
 import { Engine } from './engine.js';
+import { createSocialPage } from './social.js';
 import { THEME_META, matchGame, BRIEFS, briefFor } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -32,6 +33,12 @@ const state = {
   custom: null,
   brief: null,
   note: '',
+  /* The social page's own view state, kept across re-renders. */
+  social: {
+    mode: 'feed', q: '', sort: 'latest', status: 'any', onlyGame: false,
+    votes: {}, myVote: {}, following: new Set(), accepted: new Set(), declined: new Set(),
+    joinedClubs: new Set(['c1']), posts: [], replyTo: null, compose: false,
+  },
 };
 
 const panel = $('#panel'), body = $('#panelBody'), input = $('#q'), clearBtn = $('#clear'), form = $('#searchForm');
@@ -57,6 +64,15 @@ const engine = (() => {
   try { return new Engine($('#scene'), { onStatus: stageStatus }); }
   catch (e) { root.classList.add('no-gl'); log('ENGINE ' + e.message); return null; }
 })();
+
+/* The social page, mounted once; `?tab=social` opens it straight away. */
+const socialPage = createSocialPage({
+  get state() { return state; },
+  get theme() { return state.theme || state.base; },
+  toast,
+  openGame: (name) => runSearch(name, true),
+  onClosed: () => renderPanel(false),
+});
 
 function applyTheme(id) {
   const m = THEME_META[id] || THEME_META.tactical;
@@ -124,6 +140,23 @@ function renderPanel(animate = true) {
   else body.scrollTop = keep;
 }
 
+/* ---------- social ---------- */
+/* A glass toast on the hub, so a social action always answers. */
+let toastT;
+function toast(message) {
+  let t = $('#toast');
+  if (!t) {
+    t = el('div', 'toast glass glass--thick');
+    t.id = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = message;
+  t.classList.add('is-on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('is-on'), 1900);
+}
+
 /* ---------- search ---------- */
 function applyQuery(q) {
   const before = state.theme;
@@ -157,7 +190,11 @@ clearBtn.addEventListener('click', () => {
   input.focus();
 });
 
-/* ---------- panel fold ---------- */
+/* ---------- nodes and panel fold ---------- */
+/* SOCIAL opens the social page; the other three nodes open nothing. */
+$$('.node').forEach((n) => n.addEventListener('click', () => {
+  if (n.dataset.tab === 'social') socialPage.open();
+}));
 function setFold() {
   const min = panel.classList.contains('is-min');
   $('#fold').setAttribute('aria-expanded', String(!min));
@@ -175,4 +212,5 @@ clearBtn.hidden = !input.value;
   state.note = r.note;
   setTheme(r.theme);
   renderPanel(false);
+  if (state.tab === 'social') socialPage.open();
 }

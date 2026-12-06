@@ -1,155 +1,124 @@
-/* AIGAMERIA — the hub.
-
-   One screen: a fixed search bar over the 3D stage, a glass analysis panel and
-   four display-only nav nodes (they open no page). Typing filters nothing and
-   moves nothing; submitting a title, or clearing it, is what changes the world. */
-
-import { Engine } from './engine.js';
-import { THEME_META, matchGame, BRIEFS, briefFor } from './data.js';
+/*
+ * AIGAMERIA — hub with live backend search
+ * Uses relative API path so it works on production too
+ */
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-const params = new URLSearchParams(location.search);
-if (params.get('embed')) document.documentElement.classList.add('embed');
-
-/* ?debug=1 prints errors and stage events on screen (there is no console on a phone). */
-const dbg = params.get('debug') ? Object.assign(document.createElement('pre'), { id: 'dbg' }) : null;
-if (dbg) {
-  dbg.style.cssText = 'position:fixed;left:6px;right:6px;top:280px;z-index:200;margin:0;padding:8px;font:11px/1.35 ui-monospace,Menlo,monospace;color:#9ff;background:rgba(0,0,0,.8);white-space:pre-wrap;max-height:36vh;overflow:auto;pointer-events:none';
-  document.body.appendChild(dbg);
-}
-const log = (m) => { if (dbg) dbg.textContent += m + '\n'; };
-addEventListener('error', (e) => log('ERR ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
-addEventListener('unhandledrejection', (e) => log('REJ ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
-window.__log = log;
-
-const state = {
-  q: '',
-  base: THEME_META[params.get('theme')] ? params.get('theme') : 'tactical',
-  theme: null,
-  custom: null,
-  brief: null,
-  note: '',
-};
+const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:8080' : '';
 
 const panel = $('#panel'), body = $('#panelBody'), input = $('#q'), clearBtn = $('#clear'), form = $('#searchForm');
 const root = document.documentElement;
-
-/* ---------- search routing: alias + fuzzy game match ---------- */
-function compute(q) {
-  const text = q.trim();
-  if (!text) return { theme: state.base, note: '', miss: false };
-  const hit = matchGame(text);
-  if (hit) return { theme: hit, note: THEME_META[hit].name, miss: false };
-  /* A miss never drags the stage to a game that was not asked for. */
-  return { theme: state.theme || state.base, note: `No match for "${text}"`, miss: true };
-}
-
-/* ---------- stage ---------- */
-function stageStatus(s) {
-  log('STAGE ' + s.state + ' ' + (s.name || '') + (s.message ? ' :: ' + s.message : ''));
-  root.classList.toggle('stage-link', s.state === 'loading');
-}
-
-const engine = (() => {
-  try { return new Engine($('#scene'), { onStatus: stageStatus }); }
-  catch (e) { root.classList.add('no-gl'); log('ENGINE ' + e.message); return null; }
-})();
-
-function applyTheme(id) {
-  const m = THEME_META[id] || THEME_META.tactical;
-  root.dataset.theme = m.id;
-  root.style.setProperty('--accent', m.accent);
-  root.style.setProperty('--accent-2', m.accent2);
-  $('#envName').textContent = m.name;
-}
-
-function setTheme(id) {
-  if (id === state.theme && booted && !state.custom) return;
-  state.custom = null;
-  state.brief = null;
-  state.theme = id;
-  applyTheme(id);
-  if (engine) engine.setTheme(id, THEME_META[id].name).then((ok) => {
-    if (!ok) root.classList.add('stage-down');
-    else root.classList.remove('stage-down');
-  });
-  doneBoot();
-}
-
-/* A title the catalogue does not know still gets a world: the stage derives its
-   family from the words and shows it, while the panel keeps the catalogue read. */
-function setCustomWorld(title) {
-  const text = String(title || '').trim();
-  if (!engine || text.length < 2) return;
-  if (state.custom === text) return;
-  state.custom = text;
-  state.brief = briefFor(text);
-  state.note = '';
-  $('#envName').textContent = text;
-  engine.setCustom(text).then((ok) => {
-    if (!ok) root.classList.add('stage-down');
-    else root.classList.remove('stage-down');
-  });
-  doneBoot();
-}
+const envName = $('#envName');
 
 let booted = false;
-function doneBoot() { if (booted) return; booted = true; setTimeout(() => $('#boot').classList.add('is-done'), 250); }
-setTimeout(doneBoot, 9000); // never trap the user behind the loader
 
-/* ---------- rendering ---------- */
-function renderHome() {
-  const b = state.brief || BRIEFS[state.theme || state.base];
-  $('#panelTitle').textContent = b.title;
-  $('#panelNote').textContent = state.note;
-  body.replaceChildren();
-  body.appendChild(el('p', 't-body stag', b.body));
-  const mt = el('div', 'metrics stag');
-  b.metrics.forEach((m) => {
-    const d = el('div', 'metric stag');
-    d.append(el('div', 't-data', m.v), el('div', 't-small', m.l));
-    mt.appendChild(d);
-  });
-  body.appendChild(mt);
+function doneBoot() {
+  if (booted) return;
+  booted = true;
+  const boot = $('#boot');
+  if (boot) boot.classList.add('is-done');
 }
+setTimeout(doneBoot, 3000);
+document.addEventListener('DOMContentLoaded', () => setTimeout(doneBoot, 500));
 
-function renderPanel(animate = true) {
-  const keep = body.scrollTop;
-  renderHome();
-  $$('.stag', body).forEach((n, i) => n.style.setProperty('--i', Math.min(i, 3)));
-  if (animate) { panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); }
-  else body.scrollTop = keep;
-}
-
-/* ---------- search ---------- */
-function applyQuery(q) {
-  const before = state.theme;
-  const r = compute(q);
-  state.q = q;
-  state.note = r.note;
-  clearBtn.hidden = !input.value;
-  if (r.miss) {
-    if (q.trim()) setCustomWorld(q);
-  } else {
-    setTheme(r.theme);
+async function searchBackend(q) {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/search?q=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error('Search failed');
+    return await res.json();
+  } catch (e) {
+    console.error('Search error:', e);
+    return { success: false, data: { hits: [], query: q } };
   }
-  renderPanel(r.miss || r.theme !== before);
+}
+
+async function searchGames() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/games`);
+    if (!res.ok) throw new Error('Games failed');
+    return await res.json();
+  } catch (e) {
+    console.error('Games error:', e);
+    return { success: false, data: { games: [] } };
+  }
+}
+
+function renderSearchResults(data) {
+  body.replaceChildren();
+  const hits = data.data?.hits || [];
+  const query = data.data?.query || '';
+
+  if (!hits || hits.length === 0) {
+    body.appendChild(el('p', 't-body', `نتیجه‌ای برای "${query}" یافت نشد.`));
+    return;
+  }
+
+  const title = el('h2', 't-title', `نتایج جستجو: "${query}"`);
+  body.appendChild(title);
+
+  const list = el('div', 'search-results');
+  hits.forEach((hit) => {
+    const item = el('div', 'search-result-item glass');
+    const game = el('div', 't-data', hit.game_id || '');
+    const titleEl = el('div', 't-title', hit.title || '');
+    const snippet = el('div', 't-small', hit.snippet || '');
+    item.appendChild(game);
+    item.appendChild(titleEl);
+    item.appendChild(snippet);
+    list.appendChild(item);
+  });
+  body.appendChild(list);
+}
+
+function renderGames(data) {
+  body.replaceChildren();
+  const games = data.data?.games || [];
+  if (!games || games.length === 0) {
+    body.appendChild(el('p', 't-body', 'بازی یافت نشد.'));
+    return;
+  }
+
+  const title = el('h2', 't-title', 'بازی‌های موجود');
+  body.appendChild(title);
+
+  const grid = el('div', 'games-grid');
+  games.forEach((g) => {
+    const card = el('div', 'game-card glass');
+    const name = el('div', 't-title', g.name || g.game_id || '');
+    const realm = el('div', 't-small', `${g.realm} · ${g.genre}`);
+    const rating = el('div', 't-data', g.rating_value || '');
+    card.appendChild(name);
+    card.appendChild(realm);
+    card.appendChild(rating);
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
 }
 
 let timer;
-input.addEventListener('input', () => {
-  clearBtn.hidden = !input.value;
-});
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   clearTimeout(timer);
   if (!input.value.trim()) { input.blur(); return; }
-  applyQuery(input.value);
+  const q = input.value.trim();
+  clearBtn.hidden = !input.value;
+  searchBackend(q).then(renderSearchResults);
   input.blur();
 });
+
+input.addEventListener('input', () => {
+  clearBtn.hidden = !input.value;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (input.value.trim()) {
+      searchBackend(input.value.trim()).then(renderSearchResults);
+    }
+  }, 300);
+});
+
 clearBtn.addEventListener('click', () => {
   input.value = '';
   clearTimeout(timer);
@@ -157,7 +126,15 @@ clearBtn.addEventListener('click', () => {
   input.focus();
 });
 
-/* ---------- panel fold ---------- */
+function applyQuery(q) {
+  if (!q || q.trim() === '') {
+    body.replaceChildren();
+    body.appendChild(el('p', 't-body', 'جستجو کنید...'));
+    return;
+  }
+  searchBackend(q).then(renderSearchResults);
+}
+
 function setFold() {
   const min = panel.classList.contains('is-min');
   $('#fold').setAttribute('aria-expanded', String(!min));
@@ -165,14 +142,11 @@ function setFold() {
 }
 $('#fold').addEventListener('click', () => { panel.classList.toggle('is-min'); setFold(); });
 
-/* ---------- start ---------- */
-const q0 = params.get('q') || '';
+const q0 = '';
 if (q0) input.value = q0;
 clearBtn.hidden = !input.value;
-{
-  const r = compute(q0);
-  state.q = q0;
-  state.note = r.note;
-  setTheme(r.theme);
-  renderPanel(false);
-}
+body.replaceChildren();
+body.appendChild(el('p', 't-body', 'جستجو کنید...'));
+
+window.__searchBackend = searchBackend;
+window.__searchGames = searchGames;

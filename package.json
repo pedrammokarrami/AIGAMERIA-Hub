@@ -1,0 +1,26 @@
+{
+  "name": "aigameria-hub",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pedrammokarrami/AIGAMERIA-Hub.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pedrammokarrami/AIGAMERIA-Hub/issues"
+  },
+  "homepage": "https://github.com/pedrammokarrami/AIGAMERIA-Hub#readme",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

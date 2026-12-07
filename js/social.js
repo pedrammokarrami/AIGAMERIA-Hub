@@ -35,7 +35,7 @@ const art = (theme) => ART[theme] || ART.fallback;
 const statusLabel = { 'in-game': 'Live', online: 'Online', away: 'Away', offline: 'Offline' };
 
 /* The repo's artwork tile: gradient, masked grid, glow, emblem, tag and count. */
-function artTile(theme, size = 'md', selected = false) {
+export function artTile(theme, size = 'md', selected = false) {
   const a = art(theme);
   const tile = el('span', `art-tile art-tile--${size}` + (selected ? ' is-on' : ''));
   tile.style.setProperty('--a1', a.a[0]);
@@ -71,10 +71,14 @@ export function renderSocial(body, ctx) {
 
   body.replaceChildren();
   body.classList.add('soc');
-  ctx.setTitle(
-    s.mode === 'explore' ? 'Find a squad' : 'Your feed',
-    s.mode === 'explore' ? 'Players, clubs and artwork for this world' : 'Posts, players and clubs you follow',
+  const head = el('header', 'page-head');
+  head.append(
+    el('h1', 'page-title', s.mode === 'explore' ? 'Find a squad' : 'Feed'),
+    el('p', 'page-sub', s.mode === 'explore'
+      ? 'Players, clubs and artwork for this world'
+      : 'Posts, players and clubs you follow'),
   );
+  body.appendChild(head);
 
   /* ---- game artwork rail: tap a world to make it the stage ---- */
   const rail = el('div', 'soc-rail stag');
@@ -201,8 +205,8 @@ export function renderSocial(body, ctx) {
         no.type = 'button';
         no.setAttribute('aria-label', 'Decline request from ' + p.handle);
         no.appendChild(icon('i-x'));
-        no.onclick = () => { s.declined.add(p.id); ctx.rerender(); };
-        yes.onclick = () => { s.accepted.add(p.id); s.following.add(p.handle); ctx.rerender(); };
+        no.onclick = () => ctx.declineRequest(p);
+        yes.onclick = () => ctx.acceptRequest(p);
         acts.append(yes, no);
         row.appendChild(acts);
         rows.appendChild(row);
@@ -261,7 +265,7 @@ export function renderSocial(body, ctx) {
       inv.type = 'button';
       inv.setAttribute('aria-label', 'Invite ' + p.handle + ' to a club');
       inv.appendChild(icon('i-share'));
-      inv.onclick = () => ctx.toast('Invite sent to @' + p.handle);
+      inv.onclick = () => ctx.openInvite(p);
       acts.appendChild(inv);
       row.appendChild(acts);
       rows.appendChild(row);
@@ -340,12 +344,19 @@ export function renderSocial(body, ctx) {
     const card = el('article', 'soc-post');
 
     const head = el('div', 'soc-post-head');
-    head.appendChild(avatar(who.name, post.theme));
+    const faceBtn = el('button', 'soc-who');
+    faceBtn.type = 'button';
+    faceBtn.setAttribute('aria-label', 'Open ' + who.handle);
+    faceBtn.appendChild(avatar(who.name, post.theme));
+    faceBtn.onclick = () => ctx.openProfile(who.handle);
+    head.appendChild(faceBtn);
     const info = el('div', 'soc-info');
     const line = el('div', 'soc-line');
     line.appendChild(el('span', 'soc-name', '@' + who.handle));
     line.appendChild(el('span', 'soc-time', '· ' + post.time));
     info.appendChild(line);
+    info.onclick = () => ctx.openProfile(who.handle);
+    info.style.cursor = 'pointer';
     const tagLine = el('div', 'soc-meta');
     tagLine.appendChild(el('span', 'soc-game', gameName(post.theme)));
     if (post.theme === active) tagLine.appendChild(el('span', 'soc-badge', 'Your game'));
@@ -401,12 +412,7 @@ export function renderSocial(body, ctx) {
     share.type = 'button';
     share.setAttribute('aria-label', 'Share post');
     share.appendChild(icon('i-share'));
-    share.onclick = () => {
-      const text = post.text;
-      if (navigator.share) navigator.share({ text }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => ctx.toast('Copied to the clipboard')).catch(() => {});
-      else ctx.toast('Sharing is not available here');
-    };
+    share.onclick = () => ctx.openShare(post);
     acts.append(reply, share);
     card.appendChild(acts);
 
@@ -447,105 +453,3 @@ export function renderSocial(body, ctx) {
   body.appendChild(feed);
 }
 
-/* ---------- the page ---------- */
-
-const PAGE_REST = 320; // ms, matches .sheetpage in css/hub.css
-
-export function createSocialPage(app) {
-  const page = document.createElement('section');
-  page.className = 'sheetpage';
-  page.id = 'socialPage';
-  page.hidden = true;
-  page.setAttribute('role', 'dialog');
-  page.setAttribute('aria-modal', 'true');
-  page.setAttribute('aria-labelledby', 'socialTitle');
-
-  const head = document.createElement('header');
-  head.className = 'sheet-head';
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.className = 'sheet-back';
-  back.setAttribute('aria-label', 'Close social and go back');
-  back.appendChild(icon('i-chev', 'ic'));
-
-  const title = document.createElement('div');
-  title.className = 'sheet-title';
-  const h2 = document.createElement('h2');
-  h2.id = 'socialTitle';
-  h2.textContent = 'Social';
-  const note = document.createElement('p');
-  note.className = 'sheet-note';
-  title.append(h2, note);
-  head.append(back, title);
-
-  const bodyEl = document.createElement('div');
-  bodyEl.className = 'sheet-body';
-  page.append(head, bodyEl);
-  document.body.appendChild(page);
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let open = false;
-  let timer = 0;
-
-  const ctx = {
-    state: app.state,
-    get theme() { return app.theme; },
-    rerender: () => renderSocial(bodyEl, ctx),
-    toast: app.toast,
-    openGame: app.openGame,
-    setTitle: (t, n) => { h2.textContent = t; note.textContent = n || ''; },
-  };
-
-  function show() {
-    clearTimeout(timer);
-    page.hidden = false;
-    open = true;
-    /* A fresh open always lands on the feed; votes and joins are kept. */
-    app.state.social.mode = 'feed';
-    app.state.social.q = '';
-    app.state.social.compose = false;
-    document.documentElement.classList.add('social-open');
-    bodyEl.scrollTop = 0;
-    renderSocial(bodyEl, ctx);
-    if (reduced) page.classList.add('is-open');
-    else {
-      page.classList.remove('is-closing');
-      requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('is-open')));
-    }
-    back.focus({ preventScroll: true });
-  }
-
-  function hide() {
-    if (!open) return;
-    open = false;
-    clearTimeout(timer);
-    page.classList.remove('is-open');
-    page.classList.add('is-closing');
-    document.documentElement.classList.remove('social-open');
-    const done = () => {
-      if (open) return;
-      page.hidden = true;
-      page.classList.remove('is-closing');
-      app.onClosed();
-    };
-    if (reduced) done();
-    else timer = setTimeout(done, PAGE_REST);
-  }
-
-  back.onclick = hide;
-  document.addEventListener('keydown', (e) => {
-    if (!open) return;
-    if (e.key === 'Escape') { e.preventDefault(); hide(); }
-  });
-  page.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab') return;
-    const focus = [...page.querySelectorAll('button, input, textarea')].filter((n) => !n.disabled);
-    if (!focus.length) return;
-    const first = focus[0];
-    const last = focus[focus.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-
-  return { open: show, close: hide };
-}

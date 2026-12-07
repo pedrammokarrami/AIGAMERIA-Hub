@@ -2,15 +2,15 @@
    Shared by the hub (index.html) and the design board (design.html). */
 
 :root {
-  /* neutrals: obsidian, the repo's dark violet base */
-  --void: #07040f;
-  --gunmetal: #140d22;
-  --steel: #2a1f3d;
+  /* neutrals: the repo's midnight palette */
+  --void: #0d091a;
+  --gunmetal: #140e27;
+  --steel: #231942;
   --mist: #b5a9ce;
   --frost: #f7f4ff;
   /* active theme accents (the hub rewrites these per game).
-     Default is the repo's warm gold with the magenta counter-light. */
-  --accent: #ff9f43;
+     Default is the repo's sunset orange with the electric pink counter. */
+  --accent: #ff6b35;
   --accent-2: #ff3e8a;
   /* status */
   --live: #34f27c;
@@ -19,9 +19,10 @@
   --ink: #f7f4ff;
   --ink-dim: rgba(247, 244, 255, 0.72);
   --ink-faint: rgba(247, 244, 255, 0.46);
-  /* type */
-  --font-brand: 'Michroma', 'Chakra Petch', system-ui, sans-serif;
-  --font-ui: 'Chakra Petch', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* type: the repo's three faces */
+  --font-brand: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   /* shape */
   --r-pill: 999px;
   --r-xl: 30px;

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07040f">
+<meta name="theme-color" content="#0D091A">
 <title>AIGAMERIA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/system.css">
 <link rel="stylesheet" href="css/hub.css">
 </head>
@@ -17,41 +17,78 @@
 <div id="scene" class="backdrop" aria-hidden="true"></div>
 <div class="scrim" aria-hidden="true"></div>
 
-<header class="hdr">
-  <a class="brand" href="./" aria-label="AIGAMERIA home"><span class="wordmark">AIGAMERIA</span></a>
+<div class="shell">
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
 
-  <div class="search-wrap">
-    <form class="search glass" role="search" id="searchForm" autocomplete="off">
-      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="q" type="search" name="q" aria-label="Search games" enterkeyhint="search" autocapitalize="off" spellcheck="false">
-      <button class="clear" type="button" id="clear" aria-label="Clear search" hidden><svg class="ic ic--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
-    </form>
-  </div>
+  <aside class="sidebar" id="sidebar" aria-label="Hub navigation">
+    <a class="side-brand" href="#" aria-label="AIGAMERIA home">
+      <span class="brand-chip" aria-hidden="true">A</span>
+      <span class="wordmark">AIGAMERIA</span>
+    </a>
+    <button class="side-close" id="sideClose" type="button" aria-label="Close menu">
+      <svg class="ic ic--sm" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
 
-  <button class="avatar" type="button" aria-label="Your profile, online"><span class="av-face">KR</span><span class="status" aria-hidden="true"></span></button>
+    <nav class="side-nav" id="sideNav" aria-label="Sections">
+      <button class="side-node" type="button" data-view="home" aria-current="page">
+        <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span>
+      </button>
+      <button class="side-node" type="button" data-view="discover">
+        <svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Discover</span>
+      </button>
+      <button class="side-node" type="button" data-view="feed">
+        <svg class="ic" aria-hidden="true"><use href="#i-feed"/></svg><span>Feed</span>
+      </button>
+      <button class="side-node" type="button" data-view="notifications">
+        <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>Notifications</span><span class="badge" id="noteBadge"></span>
+      </button>
+      <button class="side-node" type="button" data-view="profile">
+        <svg class="ic" aria-hidden="true"><use href="#i-social"/></svg><span>Profile</span>
+      </button>
+    </nav>
 
-  <div class="env-tag glass glass--thin" id="envTag"><i></i><span id="envName">Tactical Command</span></div>
-</header>
-
-<main class="dock">
-  <section class="panel glass glass--thick" id="panel" aria-live="polite" aria-labelledby="panelTitle">
-    <div class="panel-head">
-      <div class="ph-text">
-        <h2 id="panelTitle" class="t-title">Your tactical read is ready</h2>
-        <p id="panelNote" class="t-small"></p>
-      </div>
-      <button class="fold btn btn--icon btn--sm" id="fold" type="button" aria-expanded="true" aria-controls="panelBody" aria-label="Collapse panel"><svg class="ic ic--sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <div class="side-clubs">
+      <p class="side-label">Your clubs</p>
+      <div id="sideClubs"></div>
+      <button class="side-create" id="createClub" type="button">
+        <svg class="ic ic--sm" aria-hidden="true"><use href="#i-plus"/></svg><span>Create club</span>
+      </button>
     </div>
-    <div class="panel-body" id="panelBody"></div>
-  </section>
+  </aside>
 
-  <nav class="nav" aria-label="Hub sections">
-    <button class="node glass" data-tab="social" type="button"><svg class="ic" aria-hidden="true"><use href="#i-social"/></svg><span class="t-node">Social</span></button>
-    <button class="node glass" data-tab="coach" type="button"><svg class="ic" aria-hidden="true"><use href="#i-coach"/></svg><span class="t-node">Coach</span></button>
-    <button class="node glass" data-tab="arena" type="button"><svg class="ic" aria-hidden="true"><use href="#i-arena"/></svg><span class="t-node">Arena</span></button>
-    <button class="node node--brand glass" data-tab="home" type="button" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="t-node">AIGAMERIA</span></button>
-  </nav>
-</main>
+  <div class="main">
+    <header class="topbar">
+      <button class="tb-menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+
+      <p class="tb-eyebrow" id="tbEyebrow">Command deck</p>
+
+      <div class="tb-right">
+        <span class="tb-live" id="tbLive" aria-label="Online">
+          <svg class="ic ic--sm" aria-hidden="true"><use href="#i-wifi"/></svg>
+          <span class="mono" id="ping">38</span>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="mono" id="peers">12</span>
+          <span class="dim">p2p</span>
+        </span>
+        <button class="tb-icon" id="soundBtn" type="button" aria-label="Mute sounds" aria-pressed="true">
+          <svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg>
+        </button>
+        <button class="tb-avatar" id="profileBtn" type="button" aria-label="Open your profile">
+          <span class="av-face">KR</span><span class="status" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="view" id="view" aria-live="polite"></main>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" id="modalScrim"></div>
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
 
 <div id="boot" class="boot" role="status"><span class="wordmark">AIGAMERIA</span><em>Linking command hub</em></div>
 

@@ -8,18 +8,19 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 1,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3100',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
+    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-chrome', use: { ...devices['Pixel 5'] } },
   ],
+  webServer: {
+    command: 'python3 -m http.server 3100',
+    cwd: '/opt/aigameria/AIGAMERIA-Hub',
+    port: 3100,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+  },
 });

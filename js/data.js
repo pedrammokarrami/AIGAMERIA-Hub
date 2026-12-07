@@ -277,31 +277,3 @@ export const SOCIAL = {
     { id: 'c5', tag: 'Ashen Keep', theme: 'crimson', online: 6, members: 18 },
   ],
 };
-
-
-/* The account, the notification tray and the social page's artwork, from the
-   Petros Connection seed: current user, notifications, players, posts, clubs. */
-export const PROFILE = {
-  handle: '@petros.kar',
-  name: 'Petros Karami',
-  mainTag: 'Tactical Command',
-  role: 'IGL · Premier',
-  region: 'EU',
-  level: 62,
-  stats: [
-    { v: '41%', l: 'Aim accuracy' },
-    { v: '214ms', l: 'Reaction' },
-    { v: '61%', l: 'Map control' },
-    { v: '12', l: 'Matches' },
-  ],
-};
-
-export const NOTIFICATIONS = [
-  { id: 'n1', theme: 'tactical', title: 'Rhea Voss accepted your invite', meta: 'Tactical Ops · 2 min ago', unread: true },
-  { id: 'n2', theme: 'cs', title: 'Night Watch starts in 20 minutes', meta: 'Wingman ladder · 18 min ago', unread: true },
-  { id: 'n3', theme: 'crimson', title: 'Sera Vane shared a field log', meta: 'Crimson Desert · 1 h ago', unread: true },
-  { id: 'n4', theme: 'football', title: 'Match report is ready to review', meta: 'EA Sports FC · 3 h ago', unread: false },
-  { id: 'n5', theme: 'racing', title: 'Telemetry from your last stint synced', meta: 'Motorsport · yesterday', unread: false },
-  { id: 'n6', theme: 'rdr', title: 'Frontier Posse invited you', meta: 'Red Dead Redemption 2 · 2 days ago', unread: false },
-];
-

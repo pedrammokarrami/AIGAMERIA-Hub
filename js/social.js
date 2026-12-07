@@ -35,7 +35,7 @@ const art = (theme) => ART[theme] || ART.fallback;
 const statusLabel = { 'in-game': 'Live', online: 'Online', away: 'Away', offline: 'Offline' };
 
 /* The repo's artwork tile: gradient, masked grid, glow, emblem, tag and count. */
-export function artTile(theme, size = 'md', selected = false) {
+function artTile(theme, size = 'md', selected = false) {
   const a = art(theme);
   const tile = el('span', `art-tile art-tile--${size}` + (selected ? ' is-on' : ''));
   tile.style.setProperty('--a1', a.a[0]);
@@ -71,14 +71,10 @@ export function renderSocial(body, ctx) {
 
   body.replaceChildren();
   body.classList.add('soc');
-  const head = el('header', 'page-head');
-  head.append(
-    el('h1', 'page-title', s.mode === 'explore' ? 'Find a squad' : 'Feed'),
-    el('p', 'page-sub', s.mode === 'explore'
-      ? 'Players, clubs and artwork for this world'
-      : 'Posts, players and clubs you follow'),
+  ctx.setTitle(
+    s.mode === 'explore' ? 'Find a squad' : 'Your feed',
+    s.mode === 'explore' ? 'Players, clubs and artwork for this world' : 'Posts, players and clubs you follow',
   );
-  body.appendChild(head);
 
   /* ---- game artwork rail: tap a world to make it the stage ---- */
   const rail = el('div', 'soc-rail stag');
@@ -193,10 +189,11 @@ export function renderSocial(body, ctx) {
       const rows = el('div', 'soc-rows');
       requests.forEach((p) => {
         const row = el('article', 'soc-row soc-row--request');
-        row.appendChild(avatar(p.name, p.theme));
+        row.appendChild(playerFace(p));
         const info = el('div', 'soc-info');
         info.appendChild(el('div', 'soc-name', '@' + p.handle));
         info.appendChild(el('div', 'soc-meta', gameName(p.theme) + ' · ' + p.role));
+        info.onclick = () => showPlayer(p);
         row.appendChild(info);
         const acts = el('div', 'soc-acts');
         const yes = el('button', 'btn btn--primary btn--sm', 'Accept');
@@ -205,8 +202,8 @@ export function renderSocial(body, ctx) {
         no.type = 'button';
         no.setAttribute('aria-label', 'Decline request from ' + p.handle);
         no.appendChild(icon('i-x'));
-        no.onclick = () => ctx.declineRequest(p);
-        yes.onclick = () => ctx.acceptRequest(p);
+        no.onclick = () => { s.declined.add(p.id); ctx.rerender(); };
+        yes.onclick = () => { s.accepted.add(p.id); s.following.add(p.handle); ctx.rerender(); };
         acts.append(yes, no);
         row.appendChild(acts);
         rows.appendChild(row);
@@ -229,12 +226,13 @@ export function renderSocial(body, ctx) {
     list.forEach((p) => {
       const followed = s.following.has(p.handle);
       const row = el('article', 'soc-row');
-      row.appendChild(avatar(p.name, p.theme));
+      row.appendChild(playerFace(p));
       const info = el('div', 'soc-info');
       const line = el('div', 'soc-line');
       line.appendChild(el('span', 'soc-name', '@' + p.handle));
       if (p.theme === active) line.appendChild(el('span', 'soc-badge', 'Your game'));
       info.appendChild(line);
+      info.onclick = () => showPlayer(p);
       const sub = el('div', 'soc-meta');
       sub.append(el('span', 'soc-game', gameName(p.theme)), ' · ' + p.role);
       info.appendChild(sub);
@@ -265,7 +263,7 @@ export function renderSocial(body, ctx) {
       inv.type = 'button';
       inv.setAttribute('aria-label', 'Invite ' + p.handle + ' to a club');
       inv.appendChild(icon('i-share'));
-      inv.onclick = () => ctx.openInvite(p);
+      inv.onclick = () => inviteSheet(p);
       acts.appendChild(inv);
       row.appendChild(acts);
       rows.appendChild(row);
@@ -344,19 +342,19 @@ export function renderSocial(body, ctx) {
     const card = el('article', 'soc-post');
 
     const head = el('div', 'soc-post-head');
-    const faceBtn = el('button', 'soc-who');
+    const faceBtn = el('button', 'soc-facebtn');
     faceBtn.type = 'button';
-    faceBtn.setAttribute('aria-label', 'Open ' + who.handle);
+    faceBtn.setAttribute('aria-label', 'Open @' + who.handle);
     faceBtn.appendChild(avatar(who.name, post.theme));
-    faceBtn.onclick = () => ctx.openProfile(who.handle);
+    faceBtn.onclick = () => { if (!post.mine) showPlayer(person(post.who)); };
     head.appendChild(faceBtn);
     const info = el('div', 'soc-info');
     const line = el('div', 'soc-line');
     line.appendChild(el('span', 'soc-name', '@' + who.handle));
     line.appendChild(el('span', 'soc-time', '· ' + post.time));
     info.appendChild(line);
-    info.onclick = () => ctx.openProfile(who.handle);
-    info.style.cursor = 'pointer';
+    if (!post.mine) info.onclick = () => showPlayer(person(post.who));
+    info.style.cursor = post.mine ? '' : 'pointer';
     const tagLine = el('div', 'soc-meta');
     tagLine.appendChild(el('span', 'soc-game', gameName(post.theme)));
     if (post.theme === active) tagLine.appendChild(el('span', 'soc-badge', 'Your game'));
@@ -412,7 +410,7 @@ export function renderSocial(body, ctx) {
     share.type = 'button';
     share.setAttribute('aria-label', 'Share post');
     share.appendChild(icon('i-share'));
-    share.onclick = () => ctx.openShare(post);
+    share.onclick = () => shareSheet(post);
     acts.append(reply, share);
     card.appendChild(acts);
 
@@ -453,3 +451,239 @@ export function renderSocial(body, ctx) {
   body.appendChild(feed);
 }
 
+/* ---------- the page ---------- */
+
+const PAGE_REST = 320; // ms, matches .sheetpage in css/hub.css
+
+export function createSocialPage(app) {
+  const page = document.createElement('section');
+  page.className = 'sheetpage';
+  page.id = 'socialPage';
+  page.hidden = true;
+  page.setAttribute('role', 'dialog');
+  page.setAttribute('aria-modal', 'true');
+  page.setAttribute('aria-labelledby', 'socialTitle');
+
+  const head = document.createElement('header');
+  head.className = 'sheet-head';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'sheet-back';
+  back.setAttribute('aria-label', 'Close social and go back');
+  back.appendChild(icon('i-chev', 'ic'));
+
+  const title = document.createElement('div');
+  title.className = 'sheet-title';
+  const h2 = document.createElement('h2');
+  h2.id = 'socialTitle';
+  h2.textContent = 'Social';
+  const note = document.createElement('p');
+  note.className = 'sheet-note';
+  title.append(h2, note);
+  head.append(back, title);
+
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'sheet-body';
+  page.append(head, bodyEl);
+  document.body.appendChild(page);
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let open = false;
+  let timer = 0;
+
+  const ctx = {
+    state: app.state,
+    get theme() { return app.theme; },
+    rerender: () => renderSocial(bodyEl, ctx),
+    toast: app.toast,
+    openGame: app.openGame,
+    setTitle: (t, n) => { h2.textContent = t; note.textContent = n || ''; },
+  };
+
+  function show() {
+    clearTimeout(timer);
+    page.hidden = false;
+    open = true;
+    /* A fresh open always lands on the feed; votes and joins are kept. */
+    app.state.social.mode = 'feed';
+    app.state.social.q = '';
+    app.state.social.compose = false;
+    document.documentElement.classList.add('social-open');
+    bodyEl.scrollTop = 0;
+    renderSocial(bodyEl, ctx);
+    if (reduced) page.classList.add('is-open');
+    else {
+      page.classList.remove('is-closing');
+      requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('is-open')));
+    }
+    back.focus({ preventScroll: true });
+  }
+
+  function hide() {
+    if (!open) return;
+    open = false;
+    clearTimeout(timer);
+    page.classList.remove('is-open');
+    page.classList.add('is-closing');
+    document.documentElement.classList.remove('social-open');
+    const done = () => {
+      if (open) return;
+      page.hidden = true;
+      page.classList.remove('is-closing');
+      app.onClosed();
+    };
+    if (reduced) done();
+    else timer = setTimeout(done, PAGE_REST);
+  }
+
+  back.onclick = hide;
+  document.addEventListener('keydown', (e) => {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); hide(); }
+  });
+  page.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const focus = [...page.querySelectorAll('button, input, textarea')].filter((n) => !n.disabled);
+    if (!focus.length) return;
+    const first = focus[0];
+    const last = focus[focus.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  return { open: show, close: hide };
+}
+
+
+/* ---------- Social sheets: player, invite, share ----------
+   The repo opens a player profile, an invite-to-club sheet and a share sheet
+   over the social page. The page owns those the same way: one modal card over a
+   blurred scrim, closed with its ×, the backdrop or Escape. */
+
+let sheet = null;
+let sheetT = 0;
+
+function closeSheet() {
+  if (!sheet) return;
+  const card = sheet;
+  sheet = null;
+  card.classList.remove('is-on');
+  const done = () => card.root.remove();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+  else sheetT = setTimeout(done, 240);
+}
+
+function openSheet(title, body) {
+  closeSheet();
+  const root = el('div', 'modal');
+  const scrim = el('div', 'modal-scrim');
+  const card = el('section', 'modal-card');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-label', title);
+
+  const head = el('header', 'modal-head');
+  head.appendChild(el('h2', 'modal-title', title));
+  const close = el('button', 'modal-close');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close');
+  close.appendChild(icon('i-x'));
+  close.onclick = closeSheet;
+  head.appendChild(close);
+  card.append(head, body);
+  root.append(scrim, card);
+  scrim.onclick = closeSheet;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('is-on'));
+  close.focus({ preventScroll: true });
+  sheet = root;
+  sheet.root = root;
+}
+
+function playerFace(p) {
+  const b = el('button', 'soc-facebtn');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Open @' + p.handle);
+  b.appendChild(avatar(p.name, p.theme));
+  b.onclick = () => showPlayer(p);
+  return b;
+}
+
+function showPlayer(p) {
+  const body = el('div', 'modal-body');
+  const id = el('div', 'profile-top');
+  const face = avatar(p.name, p.theme);
+  face.style.width = face.style.height = '58px';
+  const who = el('div');
+  who.appendChild(el('h3', 'card-title', '@' + p.handle));
+  who.appendChild(el('p', 'page-sub', `${p.name} · ${gameName(p.theme)}`));
+  who.appendChild(el('p', 'profile-meta', `${p.role} · ${p.region} · ${p.vibe}`));
+  id.append(face, who);
+  body.appendChild(id);
+
+  const status = el('p', 'profile-meta');
+  const dot = el('i', 'soc-dot');
+  dot.dataset.state = p.status;
+  status.append(dot, p.status === 'in-game' ? 'Live now' : statusLabel[p.status], ' · ' + p.region);
+  body.appendChild(status);
+
+  const acted = el('div', 'modal-acts');
+  const add = el('button', 'btn ' + (p.friend ? 'btn--ghost' : 'btn--primary'), p.friend ? 'Friends' : 'Add friend');
+  add.type = 'button';
+  add.onclick = () => { p.friend = !p.friend; closeSheet(); ctx.rerender(); };
+  const msg = el('button', 'btn btn--ghost');
+  msg.type = 'button';
+  msg.append(icon('i-chat'), el('span', '', 'Message'));
+  msg.onclick = () => { closeSheet(); ctx.toast('Opening a message to @' + p.handle); };
+  acted.append(add, msg);
+  body.appendChild(acted);
+
+  openSheet('Player', body);
+}
+
+function inviteSheet(p) {
+  const body = el('div', 'modal-body');
+  body.appendChild(el('p', 'page-sub', 'Invite @' + p.handle + ' to one of your clubs'));
+  const list = el('div', 'modal-acts modal-acts--stack');
+  SOCIAL.clubs.forEach((c) => {
+    const b = el('button', 'btn btn--ghost btn--wide');
+    b.type = 'button';
+    b.append(artTile(c.theme, 'xs'), el('span', '', c.tag));
+    b.onclick = () => { closeSheet(); ctx.toast('Invited @' + p.handle + ' to ' + c.tag); };
+    list.appendChild(b);
+  });
+  body.appendChild(list);
+  openSheet('Invite to club', body);
+}
+
+function shareSheet(post) {
+  const body = el('div', 'modal-body');
+  const copy = el('button', 'btn btn--primary btn--wide', 'Copy the post');
+  copy.type = 'button';
+  copy.onclick = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(post.text)
+        .then(() => { closeSheet(); ctx.toast('Copied to the clipboard'); })
+        .catch(() => ctx.toast('Could not copy the post'));
+    } else ctx.toast('Copy is not available here');
+  };
+  body.appendChild(copy);
+  body.appendChild(el('p', 'side-label', 'Share to a club'));
+  const list = el('div', 'modal-acts modal-acts--stack');
+  SOCIAL.clubs.forEach((c) => {
+    const b = el('button', 'btn btn--ghost btn--wide');
+    b.type = 'button';
+    b.append(artTile(c.theme, 'xs'), el('span', '', c.tag));
+    b.onclick = () => { closeSheet(); ctx.toast('Shared to ' + c.tag); };
+    list.appendChild(b);
+  });
+  body.appendChild(list);
+  openSheet('Share', body);
+}
+
+/* Escape closes a sheet before it closes the page. */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !sheet) return;
+  e.stopPropagation();
+  closeSheet();
+}, true);

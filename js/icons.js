@@ -19,14 +19,6 @@
     '<symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.5" cy="5.8" r="2.6"/><circle cx="6.2" cy="12" r="2.6"/><circle cx="17.5" cy="18.2" r="2.6"/><path d="M8.5 10.8l6.6-3.6M8.5 13.2l6.6 3.6"/></symbol>' +
     '<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M5.5 10.5L12 4l6.5 6.5"/></symbol>' +
     '<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v15M5.5 13.5L12 20l6.5-6.5"/></symbol>' +
-    '<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>' +
-    '<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4V9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></symbol>' +
-    '<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.2a13 13 0 0 1 17 0"/><path d="M6.5 12.6a8.6 8.6 0 0 1 11 0"/><path d="M9.4 16a4.3 4.3 0 0 1 5.2 0"/><circle cx="12" cy="19" r="1.2"/></symbol>' +
-    '<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4V9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>' +
-    '<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></symbol>' +
-    '<symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 5.5h16M4 11h16M4 16.5h10"/></symbol>' +
-    '<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 10a5.5 5.5 0 0 1 11 0v4l1.5 3h-14l1.5-3v-4z"/><path d="M10 20.2a2 2 0 0 0 4 0"/></symbol>' +
-    '<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>' +
     '</defs></svg>';
   if (document.body) document.body.insertAdjacentHTML('afterbegin', sprite);
   else document.addEventListener('DOMContentLoaded', function () { document.body.insertAdjacentHTML('afterbegin', sprite); });

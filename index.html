@@ -52,10 +52,29 @@
   <nav class="nav" aria-label="Hub sections">
     <button class="node glass" data-tab="social" type="button"><svg class="ic" aria-hidden="true"><use href="#i-social"/></svg><span class="t-node">Social</span></button>
     <button class="node glass" data-tab="coach" type="button"><svg class="ic" aria-hidden="true"><use href="#i-coach"/></svg><span class="t-node">Coach</span></button>
+    <button class="node glass" data-tab="ai-core" type="button" aria-label="AIGAMERIA AI Core"><svg class="ic" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="t-node">AI Core</span></button>
     <button class="node glass" data-tab="arena" type="button" onclick="location.href='/arena/'"><svg class="ic" aria-hidden="true"><use href="#i-arena"/></svg><span class="t-node">Arena</span></button>
     <button class="node node--brand glass" data-tab="home" type="button" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="t-node">AIGAMERIA</span></button>
   </nav>
 </main>
+
+<!-- AI Core hub (Phase 6 integration): chat, memory, coach, agent, analytics, media, knowledge -->
+<section id="ai-core-hub" class="glass glass--thick" style="position:relative;z-index:21;display:none;margin:12px 8px;border-radius:24px;min-height:340px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.06);">
+    <h2 class="t-title" style="margin:0;font-size:17px;">AIGAMERIA AI Core</h2>
+    <button id="ai-core-close" class="btn btn--sm" style="padding:6px 12px;font-size:12px;">Close</button>
+  </div>
+  <div role="tablist" style="display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);-webkit-overflow-scrolling:touch;">
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="chat" aria-selected="true">Chat</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="memory">Memory</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="coach">Coach</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="agent">Agent</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="analytics">Analytics</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="media">Media</button>
+    <button class="ai-tab btn btn--glass btn--sm" data-feature="knowledge">Knowledge</button>
+  </div>
+  <div id="ai-core-body" style="padding:16px;overflow-y:auto;min-height:200px;"></div>
+</section>
 
 <div id="boot" class="boot" role="status"><span class="wordmark">AIGAMERIA</span><em>Linking command hub</em></div>
 

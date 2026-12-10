@@ -32,8 +32,51 @@
     <div id="search-suggestions" class="search-suggestions glass glass--solid" role="listbox" aria-label="Gaming suggestions" hidden></div>
   </div>
 
-  <button class="avatar" type="button" aria-label="Your profile, online"><span class="av-face">KR</span><span class="status" aria-hidden="true"></span></button>
+  <button class="avatar" type="button" aria-label="Your profile, online" aria-expanded="false"><span class="av-face">KR</span><span class="status" aria-hidden="true"></span></button>
 
+  <!-- Profile dropdown (Phase 7 profile integration) -->
+  <div class="profile-dropdown" id="profile-dropdown" role="menu" aria-label="User profile menu" hidden>
+    <div class="profile-dropdown-header glass glass--thick">
+      <div class="profile-avatar" style="background: var(--accent, #ff9f43); color: var(--void, #07040f);">
+        <span class="profile-initial">K</span>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="profile-display-name">Guest Player</div>
+        <div class="profile-id">@aigamer-user</div>
+      </div>
+      <button class="profile-close-btn" type="button" aria-label="Close profile">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="profile-dropdown-body">
+      <div class="profile-section">
+        <div class="profile-section-label">Account</div>
+        <div class="profile-menu-item" onclick="window.location.href='/'">
+          <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>
+          <span>Home</span>
+          <span class="arrow">&gt;</span>
+        </div>
+        <div class="profile-menu-item" onclick="toggleProfileDropdown()">
+          <svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>
+          <span>Settings</span>
+          <span class="arrow">&gt;</span>
+        </div>
+        <div class="profile-menu-item" onclick="toggleProfileDropdown()">
+          <svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>
+          <span>Help &amp; Support</span>
+          <span class="arrow">&gt;</span>
+        </div>
+      </div>
+      <div class="profile-divider"></div>
+      <div class="profile-section">
+        <div class="profile-section-label">Account</div>
+        <div class="profile-menu-item danger" onclick="toggleProfileDropdown()">
+          <svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>
+          <span>Sign Out</span>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="env-tag glass glass--thin" id="envTag"><i></i><span id="envName">Tactical Command</span></div>
 </header>
 

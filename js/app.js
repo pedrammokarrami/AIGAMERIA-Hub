@@ -394,8 +394,14 @@ function renderAi(html) {
   aiBody.innerHTML = html;
 }
 function aiToast(msg, kind = 'error') {
-  const el = $('#ai-core-toast');
-  if (!el) return;
+  let el = $('#ai-core-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ai-core-toast';
+    el.className = 'ai-toast';
+    el.hidden = true;
+    document.body.appendChild(el);
+  }
   el.textContent = escapeHtml(msg);
   el.className = `ai-toast ai-toast--${kind}`;
   el.hidden = false;
@@ -718,6 +724,43 @@ if (aiCloseBtn) aiCloseBtn.addEventListener('click', closeAiHub);
 
 // Expose for diagnostics
 window.__aiCore = { chat: aiChat, memory: { create: aiMemoryCreate, relevant: aiMemoryRelevant }, health: aiHealth, sessionId: () => aiSessionId };
+
+/* ===== PROFILE DROPDOWN (Phase 7 — isolated interaction) ===== */
+const profileBtn = $('.avatar');
+const profileDropdown = $('#profile-dropdown');
+const profileCloseBtn = $('.profile-close-btn');
+let profileOpen = false;
+
+function toggleProfileDropdown() {
+  profileOpen = !profileOpen;
+  if (profileOpen) {
+    profileDropdown.hidden = false;
+    profileBtn.setAttribute('aria-expanded', 'true');
+  } else {
+    profileDropdown.hidden = true;
+    profileBtn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function closeProfileDropdown() {
+  if (!profileOpen) return;
+  profileOpen = false;
+  profileDropdown.hidden = true;
+  profileBtn.setAttribute('aria-expanded', 'false');
+}
+
+if (profileBtn) profileBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleProfileDropdown(); });
+if (profileCloseBtn) profileCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); closeProfileDropdown(); });
+
+// Click outside closes the profile dropdown.
+document.addEventListener('click', (e) => {
+  if (profileOpen && !profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) closeProfileDropdown();
+});
+
+// Escape closes the profile dropdown.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeProfileDropdown();
+});
 
 // Toast container (created once)
 (function(){
